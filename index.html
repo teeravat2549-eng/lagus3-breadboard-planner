@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -3225,6 +3225,52 @@ window.VERIFIED_BB = {
       margin-bottom: 14px;
     }
     @media (max-width: 820px) { .board-grid { grid-template-columns: 1fr; } }
+    /* ===== 3D viewer: touch-friendly, responsive ===== */
+    #three-container {
+      width: 100%; height: 500px; border-radius: 10px; overflow: hidden;
+      background: #0b1120; border: 1px solid #334155; position: relative;
+      cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    #three-container canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+    @media (max-width: 1024px) { #three-container { height: min(70vh, 560px); } }
+    @media (max-width: 600px)  { #three-container { height: min(65vh, 480px); min-height: 320px; } }
+    #three-container.is-fs, #three-container:fullscreen, #three-container:-webkit-full-screen {
+      position: fixed; inset: 0; width: 100vw !important; height: 100vh !important; height: 100dvh !important;
+      border-radius: 0; border: 0; z-index: 9999;
+    }
+    body.three-fs-lock { overflow: hidden; }
+    .three-ctrl { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 6; }
+    .three-ctrl button {
+      width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(15,23,42,0.85); color: #f8fafc; font-size: 1.25rem; line-height: 1;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      touch-action: manipulation;
+    }
+    .three-ctrl button:hover { background: rgba(30,64,175,0.9); }
+    .three-ctrl button:active { transform: scale(0.94); }
+    .three-hint {
+      position: absolute; bottom: 10px; left: 12px; right: 64px; width: fit-content; max-width: calc(100% - 76px);
+      background: rgba(15,23,42,0.85); color: #e2e8f0; padding: 6px 12px; border-radius: 8px;
+      font-size: 0.76rem; pointer-events: none; border: 1px solid rgba(255,255,255,0.12);
+    }
+    .three-hint .hint-touch { display: none; }
+    @media (hover: none) and (pointer: coarse) {
+      .three-hint .hint-mouse { display: none; }
+      .three-hint .hint-touch { display: inline; }
+    }
+    @media (max-width: 600px) { .three-hint { font-size: 0.68rem; padding: 5px 9px; } }
+    /* ===== General mobile / tablet layout ===== */
+    .two-col > * { min-width: 0; }
+    .card, .svg-wrap, .wire-table-wrap { max-width: 100%; }
+    @media (max-width: 820px) {
+      .two-col { grid-template-columns: 1fr !important; }
+      .wrap { padding: 12px 10px 48px; }
+      .card { padding: 14px 12px; }
+      header { padding: 16px 14px; }
+      header h1 { font-size: 1.18rem; }
+      .card h2 { font-size: 1rem; }
+    }
     .b-tab {
       text-align: left;
       padding: 11px 14px;
@@ -3373,10 +3419,18 @@ window.VERIFIED_BB = {
       <div id="layer-filter-bar" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; padding:8px 10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; font-size:0.8rem;">
         <strong style="color:#0f172a; margin-right:4px;">🎛️ เปิด/ปิดชั้นสายใน 3D:</strong>
       </div>
-      <div id="three-container" style="width:100%; height:500px; border-radius:10px; overflow:hidden; background:#0b1120; border:1px solid #334155; position:relative; cursor:grab;">
-        <div id="three-wire-hud" style="position:absolute; top:10px; left:12px; background:rgba(15,23,42,0.92); color:#f8fafc; padding:7px 13px; border-radius:8px; font-size:0.8rem; border:1px solid #38bdf8; display:none; max-width:92%; z-index:5;"></div>
-        <div style="position:absolute; bottom:10px; left:12px; background:rgba(15,23,42,0.85); color:#e2e8f0; padding:6px 12px; border-radius:8px; font-size:0.76rem; pointer-events:none; border:1px solid rgba(255,255,255,0.12);">
-          🖱️ ลากเมาส์ซ้าย = หมุน 360° • 🖱️ ลากเมาส์ขวา = เลื่อนฉาก • 🔍 ลูกกลิ้ง = ซูมเข้า-ออก • 🔌 บอร์ด 8 แผ่นเสียบติดกัน 4×2 (L1–L4 ซ้าย | R1–R4 ขวา • บอร์ดละ 3 IC) + Daisy-Chain สายสั้นไม่ระโยงระยาง!
+      <div id="three-container">
+        <div id="three-wire-hud" style="position:absolute; top:10px; left:12px; background:rgba(15,23,42,0.92); color:#f8fafc; padding:7px 13px; border-radius:8px; font-size:0.8rem; border:1px solid #38bdf8; display:none; max-width:calc(100% - 70px); z-index:5;"></div>
+        <!-- On-screen 3D controls (work on phone / tablet / desktop) -->
+        <div class="three-ctrl no-print" aria-label="ควบคุมมุมมอง 3D">
+          <button type="button" onclick="zoom3D(0.8)" title="ซูมเข้า" aria-label="ซูมเข้า">＋</button>
+          <button type="button" onclick="zoom3D(1.25)" title="ซูมออก" aria-label="ซูมออก">－</button>
+          <button type="button" onclick="setCamPreset('iso')" title="รีเซ็ตมุมมอง" aria-label="รีเซ็ตมุมมอง">⟲</button>
+          <button type="button" id="btn-three-fs" onclick="toggle3DFullscreen()" title="เต็มจอ" aria-label="เต็มจอ">⛶</button>
+        </div>
+        <div class="three-hint">
+          <span class="hint-mouse">🖱️ ลากเมาส์ซ้าย = หมุน 360° • 🖱️ ลากเมาส์ขวา (หรือ Shift+ลาก) = เลื่อนฉาก • 🔍 ลูกกลิ้ง = ซูมเข้า-ออก</span>
+          <span class="hint-touch">☝️ ลาก 1 นิ้ว = หมุน • 🤏 จีบ 2 นิ้ว = ซูม • ✌️ ลาก 2 นิ้ว = เลื่อนฉาก • 👆 แตะ = ดูรายละเอียด</span>
         </div>
       </div>
     </div>
@@ -3538,7 +3592,7 @@ window.VERIFIED_BB = {
         <h2 style="margin:0; color:#0369a1;">💻 4. โค้ด Arduino Uno/Nano (Clock 4 Hz) + รายการอุปกรณ์ครบชุด (BOM)</h2>
         <button class="btn btn-primary" id="btn-copy-ino" onclick="copyArduinoCode()">📋 คัดลอกโค้ด Arduino (.ino)</button>
       </div>
-      <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:14px;">
+      <div class="two-col" style="display:grid; grid-template-columns:1.15fr 1fr; gap:14px;">
         <div>
           <div style="font-size:0.83rem; font-weight:700; color:#0f172a; margin-bottom:6px;">โค้ดอัปโหลดลง Arduino Uno / Nano (ขา <code>D8</code> = CLK 4 Hz, <code>D13</code> = ไฟกระพริบดูจังหวะ)</div>
           <pre id="arduino-code-box" style="margin:0; background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:8px; font-size:0.78rem; overflow-x:auto; line-height:1.45;">// LAGUS3 Morse Code Decoder — Arduino 4 Hz Clock (T = 250 ms)
@@ -3588,7 +3642,7 @@ void loop() {
     <!-- SECTION 5: PRE-CUT WIRE KIT LIST + 4-STAGE BRING-UP TESTING CHECKLIST -->
     <div class="card" style="border:2px solid #7c3aed;">
       <h2 style="color:#5b21b6;">✂️ 5. ใบตัดสายแข็ง 22 AWG ล่วงหน้า + คู่มือทดสอบไฟ 4 ด่าน (Bring-Up Guide)</h2>
-      <div style="display:grid; grid-template-columns:1fr 1.15fr; gap:16px;">
+      <div class="two-col" style="display:grid; grid-template-columns:1fr 1.15fr; gap:16px;">
         <div>
           <div style="font-size:0.85rem; font-weight:700; margin-bottom:6px; color:#0f172a;">✂️ สรุปจำนวนสายที่ต้องตัดเตรียมไว้ (แยกตามสีและความยาวจริงจาก 232 เส้น)</div>
           <div class="wire-table-wrap" style="max-height:290px;">
@@ -3843,7 +3897,7 @@ void loop() {
       const bl = st.byLayer || {};
       const el = document.getElementById('verify-summary-line');
       if (el) {
-        el.innerHTML = `รวมสายจริงทั้งหมด <strong>${st.wireCount} เส้น</strong> (ไฟเลี้ยง <strong>${bl.power||0}</strong> + ผูกขา <strong>${bl.tie||0}</strong> + CLK <strong>${bl.clock||0}</strong> + Stage 1 <strong>${bl.stage1||0}</strong> + State/LED <strong>${bl.state||0}</strong> + Bus ข้ามบอร์ด <strong>${bl.bus||0}</strong> + D0/D1/D2 <strong>${(bl.d0||0)+(bl.d1||0)+(bl.d2||0)}</strong>) • สเกล 22 AWG จริง (1 เส้น=1 รู) • เสียบเฉพาะ 4 รูว่าง <code>d–a/g–j</code> (ไม่ทับขา IC <code>e/f</code>) • ซ้อนสูงสุดไม่เกิน 2 ชั้น (<code>┌─┐</code>)!`;
+        el.innerHTML = `รวมสายจริงทั้งหมด <strong>${st.wireCount} เส้น</strong> (ไฟเลี้ยง <strong>${bl.power||0}</strong> + ผูกขา <strong>${bl.tie||0}</strong> + CLK <strong>${bl.clock||0}</strong> + Stage 1 <strong>${bl.stage1||0}</strong> + State/LED <strong>${bl.state||0}</strong> + Bus ข้ามบอร์ด <strong>${bl.bus||0}</strong> + D0/D1/D2 <strong>${(bl.d0||0)+(bl.d1||0)+(bl.d2||0)}</strong>) • สเกล 22 AWG จริง (1 เส้น=1 รู) • เสียบตรงแถววิ่ง (Zero-Stub ไม่หัก 1 รูติดรูเสียบ!) • ระยะดัด ≥2 รู (5.08mm) • ซ้อนสูงสุดไม่เกิน 2 ชั้น (<code>┌─┐</code>)!`;
       }
       const pTot = document.getElementById('pill-wire-total');
       if (pTot) pTot.textContent = `${st.wireCount} เส้นจริง (แยกเลน + คร่อม ┌─┐)`;
@@ -3938,14 +3992,27 @@ void loop() {
         }
       });
 
-      // Pass 1: Compute orthogonal point lists using ONLY the 4 free holes per IC pin (d,c,b,a / g,h,i,j — NEVER e or f!)
+      // Pass 1: ZERO-STUB DIRECT ENTRY + MIN-2-HOLE BEND CLEARANCE in 2D!
+      // If a wire runs along row d/c/b/a (or g/h/i/j), plug DIRECTLY into that row's hole -> 0 tight 1-hole bends!
       const holeUsed2D = {};
-      function allocHole2D(col, side) {
+      function allocHole2D(col, side, targetY) {
         const key = side + ':' + col;
-        const idx = holeUsed2D[key] || 0;
-        holeUsed2D[key] = idx + 1;
+        if (!holeUsed2D[key]) holeUsed2D[key] = new Set();
+        const used = holeUsed2D[key];
         const rows = side === 'top' ? ['d','c','b','a'] : ['g','h','i','j'];
-        return ROW_Y[rows[Math.min(3, idx)]];
+        // 1) Direct-entry: if targetY matches one of the 4 free rows and it's free, plug right in!
+        for (const r of rows) {
+          if (Math.abs(ROW_Y[r] - targetY) < 2 && !used.has(r)) { used.add(r); return ROW_Y[r]; }
+        }
+        // 2) Otherwise prefer a free hole with >= 2-row clearance (>= 32px) from targetY so no tight 1-hole bend!
+        const free = rows.filter(r => !used.has(r));
+        if (free.length) {
+          const far = free.find(r => Math.abs(ROW_Y[r] - targetY) >= 32);
+          const pick = far || free[0];
+          used.add(pick);
+          return ROW_Y[pick];
+        }
+        return ROW_Y[rows[0]];
       }
 
       const rendered = [];
@@ -3957,31 +4024,37 @@ void loop() {
         if (w.isRail) {
           const p1 = pinCoordGlobal(w.from[0], w.from[1]);
           const x1 = colX(p1.col);
-          const yStart = allocHole2D(p1.col, p1.side);
           const yR = ROW_Y[w.lane];
+          const yStart = allocHole2D(p1.col, p1.side, yR);
           pts = [[x1, yStart], [x1, yR]];
         } else if (w.touchesFrom && w.touchesTo) {
           const p1 = pinCoordGlobal(w.from[0], w.from[1]);
           const p2 = pinCoordGlobal(w.to[0], w.to[1]);
           const x1 = colX(p1.col), x2 = colX(p2.col);
-          const yStart = allocHole2D(p1.col, p1.side);
-          const yEnd = allocHole2D(p2.col, p2.side);
           const yL2 = trackY2D(p2.side, w.trackIdx, p2.side === 'top' ? b.topTracks : b.botTracks);
           if (p1.side === p2.side) {
-            pts = [[x1, yStart], [x1, yL2], [x2, yL2], [x2, yEnd]];
+            const yStart = allocHole2D(p1.col, p1.side, yL2);
+            const yEnd = allocHole2D(p2.col, p2.side, yL2);
+            pts = (Math.abs(yStart - yL2) < 1 && Math.abs(yEnd - yL2) < 1)
+              ? [[x1, yL2], [x2, yL2]]
+              : [[x1, yStart], [x1, yL2], [x2, yL2], [x2, yEnd]];
           } else {
             const vx = colX(w.viaCol || 3);
             const yL1 = trackY2D(p1.side, w.trackIdx1 || 0, p1.side === 'top' ? b.topTracks : b.botTracks);
+            const yStart = allocHole2D(p1.col, p1.side, yL1);
+            const yEnd = allocHole2D(p2.col, p2.side, yL2);
             pts = [[x1, yStart], [x1, yL1], [vx, yL1], [vx, yL2], [x2, yL2], [x2, yEnd]];
           }
         } else {
           const localEp = w.touchesFrom ? w.from : w.to;
           const p = pinCoordGlobal(localEp[0], localEp[1]);
           const x1 = colX(p.col);
-          const yStart = allocHole2D(p.col, p.side);
           const yL = trackY2D(p.side, w.trackIdx, p.side === 'top' ? b.topTracks : b.botTracks);
+          const yStart = allocHole2D(p.col, p.side, yL);
           const edgeX = b.id.startsWith('L') ? 1296 : 26;
-          pts = [[x1, yStart], [x1, yL], [edgeX, yL]];
+          pts = (Math.abs(yStart - yL) < 1)
+            ? [[x1, yL], [edgeX, yL]]
+            : [[x1, yStart], [x1, yL], [edgeX, yL]];
         }
         for (let k = 0; k < pts.length - 1; k++) {
           if (Math.abs(pts[k][0] - pts[k + 1][0]) < 0.2) {
@@ -4779,18 +4852,48 @@ void loop() {
       }
       const boardGaps3D = { L1: new Set(), L2: new Set(), L3: new Set(), L4: new Set(), R1: new Set(), R2: new Set(), R3: new Set(), R4: new Set() };
 
-      // STRICT 4-HOLE IC PIN ALLOCATOR:
-      // IC legs occupy row 'e' (top) & row 'f' (bot)! Wires ONLY plug into the 4 free holes:
-      //   Top side: d (hole 1) -> c (hole 2) -> b (hole 3) -> a (hole 4)
-      //   Bot side: g (hole 1) -> h (hole 2) -> i (hole 3) -> j (hole 4)
+      // ZERO-STUB DIRECT-ROW PIN ALLOCATOR (Solves tight 1-hole 90° bend problem!):
+      // 1) If target horizontal lane targetZ IS one of the 4 free pin rows (d,c,b,a or g,h,i,j) and is free,
+      //    plug DIRECTLY into that hole -> ZERO 1-hole vertical stub, ZERO tight bend!
+      // 2) If targetZ is on an outer rail lane (or taken), pick a free hole at least 2 pitches (>= 0.44 = 5.08mm)
+      //    away from targetZ so needle-nose pliers ALWAYS have >= 2 holes of straight wire before any 90° bend!
       const pinHoleUsed3D = {};
-      function allocPinZ3D(boardId, col, side) {
+      function allocPinZ3D(boardId, col, side, targetZ = null) {
         const key = boardId + ':' + side + ':' + col;
-        const idx = pinHoleUsed3D[key] || 0;
-        pinHoleUsed3D[key] = idx + 1;
+        if (!pinHoleUsed3D[key]) pinHoleUsed3D[key] = new Set();
+        const used = pinHoleUsed3D[key];
+        const bz = bPos[boardId].z;
         const rows = side === 'top' ? ['d','c','b','a'] : ['g','h','i','j'];
-        const rowName = rows[Math.min(3, idx)];
-        return laneZ(bPos[boardId].z, rowName);
+        // 1) Zero-Stub Direct Entry: plug directly into the wire's own horizontal row!
+        if (targetZ !== null) {
+          for (const r of rows) {
+            const rz = laneZ(bz, r);
+            if (Math.abs(rz - targetZ) < 0.03 && !used.has(r)) {
+              used.add(r);
+              return rz;
+            }
+          }
+        }
+        // 2) Minimum 2-hole clearance (>= 1.85 * PITCH = 0.43) before 90° bend!
+        const free = rows.filter(r => !used.has(r));
+        if (free.length) {
+          let pick = free[0];
+          if (targetZ !== null) {
+            const safe = free.filter(r => Math.abs(laneZ(bz, r) - targetZ) >= PITCH * 1.85);
+            if (safe.length) {
+              // Pick the closest safe hole (still >= 2 holes away!)
+              safe.sort((u, v) => Math.abs(laneZ(bz, u) - targetZ) - Math.abs(laneZ(bz, v) - targetZ));
+              pick = safe[0];
+            } else {
+              // Fallback: furthest free hole from targetZ
+              free.sort((u, v) => Math.abs(laneZ(bz, v) - targetZ) - Math.abs(laneZ(bz, u) - targetZ));
+              pick = free[0];
+            }
+          }
+          used.add(pick);
+          return laneZ(bz, pick);
+        }
+        return laneZ(bz, rows[0]);
       }
 
       // REAL 1-HOLE-PITCH HORIZONTAL ROWS: 4 terminal rows (d,c,b,a) + 5 rail-strip rows = 9 clean non-overlapping rows per side!
@@ -4816,15 +4919,19 @@ void loop() {
         return { z: side === 'top' ? (bz - off) : (bz + off), spilled: false, side };
       }
 
-      function routePinToV(boardId, pinCol, pinSide, xPin, zPin, vx) {
+      function routePinToV(boardId, pinCol, pinSide, xPin, vx) {
         const h = allocHZ(boardId, pinSide, xPin, vx, true);
         if (!h.spilled) {
+          const zPin = allocPinZ3D(boardId, pinCol, pinSide, h.z);
+          if (Math.abs(zPin - h.z) < 0.02) return [[xPin, h.z], [vx, h.z]]; // ZERO-STUB DIRECT ENTRY!
           return [[xPin, zPin], [xPin, h.z], [vx, h.z]];
         }
         // Spilled to opposite side: hop cleanly through nearest empty column gap (NEVER over an IC body!)
         const gapCol = pickEmptyGapCol(boardId, pinCol, pinCol, boardGaps3D[boardId]);
         const gx = holeX(bPos[boardId].x, gapCol);
         const hStub = allocHZ(boardId, pinSide, xPin, gx, false);
+        const zPin = allocPinZ3D(boardId, pinCol, pinSide, hStub.z);
+        if (Math.abs(zPin - hStub.z) < 0.02) return [[xPin, hStub.z], [gx, hStub.z], [gx, h.z], [vx, h.z]];
         return [[xPin, zPin], [xPin, hStub.z], [gx, hStub.z], [gx, h.z], [vx, h.z]];
       }
       const wirePlans = [];
@@ -4853,8 +4960,8 @@ void loop() {
           const p1 = pinCoordGlobal(w.from[0], w.from[1]);
           const bp = bPos[p1.board];
           const x1 = holeX(bp.x, p1.col);
-          const z1 = allocPinZ3D(p1.board, p1.col, p1.side); // plugs into free hole d/c/b/a or g/h/i/j (NEVER e/f!)
           const zr = laneZ(bp.z, p1.side === 'top' ? (isVcc ? 'top+' : 'top-') : (isVcc ? 'bot+' : 'bot-'));
+          const z1 = allocPinZ3D(p1.board, p1.col, p1.side, zr); // straight vertical jumper, >= 2 holes long!
           pts2D = [[x1, z1], [x1, zr]];
         } else if (typeof w.from === 'string' || typeof w.to === 'string') {
           kind = 'ext';
@@ -4863,44 +4970,55 @@ void loop() {
           const p = pinCoordGlobal(pinEp[0], pinEp[1]);
           const bp = bPos[p.board];
           const xPin = holeX(bp.x, p.col);
-          const zPin = allocPinZ3D(p.board, p.col, p.side);
-          const [xExt, , zExt] = EXT_3D[extKey] || [xPin, 0, zPin];
+          const [xExt, , zExt] = EXT_3D[extKey] || [xPin, 0, bp.z];
           const hRes = allocHZ(p.board, p.side, xPin, xExt);
-          pts2D = [[xExt, zExt], [xExt, hRes.z], [xPin, hRes.z], [xPin, zPin]];
+          const zPin = allocPinZ3D(p.board, p.col, p.side, hRes.z);
+          pts2D = (Math.abs(zPin - hRes.z) < 0.02)
+            ? [[xExt, zExt], [xExt, hRes.z], [xPin, hRes.z]]
+            : [[xExt, zExt], [xExt, hRes.z], [xPin, hRes.z], [xPin, zPin]];
         } else {
           const p1 = pinCoordGlobal(w.from[0], w.from[1]);
           const p2 = pinCoordGlobal(w.to[0], w.to[1]);
           const bp1 = bPos[p1.board], bp2 = bPos[p2.board];
-          const x1 = holeX(bp1.x, p1.col), z1 = allocPinZ3D(p1.board, p1.col, p1.side);
-          const x2 = holeX(bp2.x, p2.col), z2 = allocPinZ3D(p2.board, p2.col, p2.side);
+          const x1 = holeX(bp1.x, p1.col);
+          const x2 = holeX(bp2.x, p2.col);
 
           if (p1.board === p2.board) {
             if (p1.side === p2.side) {
               const hRes = allocHZ(p1.board, p1.side, x1, x2);
-              pts2D = [[x1, z1], [x1, hRes.z], [x2, hRes.z], [x2, z2]];
+              const z1 = allocPinZ3D(p1.board, p1.col, p1.side, hRes.z);
+              const z2 = allocPinZ3D(p2.board, p2.col, p2.side, hRes.z);
+              // Zero-Stub Direct Entry: straight flat jumper when both holes sit directly on hRes.z!
+              pts2D = [];
+              if (Math.abs(z1 - hRes.z) >= 0.02) pts2D.push([x1, z1]);
+              pts2D.push([x1, hRes.z], [x2, hRes.z]);
+              if (Math.abs(z2 - hRes.z) >= 0.02) pts2D.push([x2, z2]);
             } else {
               const gapCol = pickEmptyGapCol(p1.board, p1.col, p2.col, boardGaps3D[p1.board]);
               const vx = holeX(bp1.x, gapCol);
               const h1 = allocHZ(p1.board, p1.side, x1, vx);
-              const h2 = allocHZ(p1.board, p2.side, vx, x2);
-              pts2D = [[x1, z1], [x1, h1.z], [vx, h1.z], [vx, h2.z], [x2, h2.z], [x2, z2]];
+              const h2 = allocHZ(p2.board, p2.side, vx, x2);
+              const z1 = allocPinZ3D(p1.board, p1.col, p1.side, h1.z);
+              const z2 = allocPinZ3D(p2.board, p2.col, p2.side, h2.z);
+              pts2D = [];
+              if (Math.abs(z1 - h1.z) >= 0.02) pts2D.push([x1, z1]);
+              pts2D.push([x1, h1.z], [vx, h1.z], [vx, h2.z], [x2, h2.z]);
+              if (Math.abs(z2 - h2.z) >= 0.02) pts2D.push([x2, z2]);
             }
           } else if (p1.board[0] === p2.board[0]) {
-            // SHORTEST-HOP DAISY-CHAIN VERTICAL ROUTING with automatic spillover across empty gaps (0 vertical overlaps!)
-            const colNum = allocSideVCol(p1.board[0], (p1.col + p2.col) / 2, z1, z2);
+            const colNum = allocSideVCol(p1.board[0], (p1.col + p2.col) / 2, bp1.z, bp2.z);
             const vx = holeX(bp1.x, colNum);
-            const leg1 = routePinToV(p1.board, p1.col, p1.side, x1, z1, vx);
-            const leg2 = routePinToV(p2.board, p2.col, p2.side, x2, z2, vx).reverse();
+            const leg1 = routePinToV(p1.board, p1.col, p1.side, x1, vx);
+            const leg2 = routePinToV(p2.board, p2.col, p2.side, x2, vx).reverse();
             pts2D = [...leg1, ...leg2];
           } else {
-            // Left <-> Right cross-board -> 16 dedicated 1-column-pitch lanes (R Cols 1..13 + seam, ZERO vLift -> max 2 layers!)
-            const vt = centerVPool.alloc(z1, z2, 0.30);
+            const vt = centerVPool.alloc(bp1.z, bp2.z, 0.30);
             const centerXs = [];
             for (let c = 1; c <= 13; c++) centerXs.push(holeX(bPos.R1.x, c));
             centerXs.push(0.24, 0.0, -0.24);
             const vx = centerXs[Math.min(centerXs.length - 1, vt)];
-            const leg1 = routePinToV(p1.board, p1.col, p1.side, x1, z1, vx);
-            const leg2 = routePinToV(p2.board, p2.col, p2.side, x2, z2, vx).reverse();
+            const leg1 = routePinToV(p1.board, p1.col, p1.side, x1, vx);
+            const leg2 = routePinToV(p2.board, p2.col, p2.side, x2, vx).reverse();
             pts2D = [...leg1, ...leg2];
           }
         }
@@ -5026,17 +5144,88 @@ void loop() {
         morseBtn.position.y = BH/2 + (keyDown ? 0.24 : 0.36);
       };
 
-      // Mouse Orbit + Pan + Wheel Zoom + 3D Click-to-Inspect Wire Raycaster!
+      // Unified Pointer Events: mouse + touch (phone/tablet) + pen
+      //  • 1 finger / left mouse = orbit   • right mouse / Shift / 2-finger drag = pan
+      //  • 2-finger pinch / wheel / trackpad pinch = zoom   • tap/click = inspect
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       let dragging = false, panMode = false, lx = 0, ly = 0, downX = 0, downY = 0;
+      let suppressClick = false, pinchStartDist = 0, pinchStartCamDist = 0, pinchMidX = 0, pinchMidY = 0;
+      const activePointers = new Map();
       const dom = renderer.domElement;
+      const ZOOM_MIN = 4, ZOOM_MAX = 70;
+      const clampDist = d => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, d));
+      const stopAutoRot = () => {
+        if (!autoRot) return;
+        autoRot = false;
+        const b = document.getElementById('btn-autorot'); if (b) b.textContent = '🔄 หมุนโชว์';
+      };
+      // Pan in screen space (relative to current camera angle), scaled by zoom level
+      const panBy = (dx, dy) => {
+        const k = camDist * 0.0012;
+        const rx = Math.cos(camTheta), rz = -Math.sin(camTheta);   // screen-right on ground
+        const fx = -Math.sin(camTheta), fz = -Math.cos(camTheta);  // screen-up (forward) on ground
+        camTarget.x += (-rx * dx + fx * dy) * k;
+        camTarget.z += (-rz * dx + fz * dy) * k;
+      };
+      const orbitBy = (dx, dy) => {
+        camTheta -= dx * 0.008;
+        camPhi = Math.max(0.05, Math.min(1.45, camPhi - dy * 0.008));
+      };
+      const pinchInfo = () => {
+        const [a, b] = [...activePointers.values()];
+        return { dist: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      };
+      window.zoom3D = factor => { stopAutoRot(); camDist = clampDist(camDist * factor); };
+
       dom.addEventListener('contextmenu', e => e.preventDefault());
-      dom.addEventListener('mousedown', e => {
-        dragging = true; panMode = e.button === 2;
-        lx = downX = e.clientX; ly = downY = e.clientY;
-        container.style.cursor = 'grabbing';
+      dom.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+        try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        stopAutoRot();
+        if (activePointers.size === 1) {
+          dragging = true; suppressClick = false;
+          panMode = e.pointerType === 'mouse' && (e.button === 2 || e.shiftKey);
+          lx = downX = e.clientX; ly = downY = e.clientY;
+          container.style.cursor = 'grabbing';
+        } else if (activePointers.size === 2) {
+          suppressClick = true; // multi-touch gesture: never treat as a tap
+          const p = pinchInfo();
+          pinchStartDist = p.dist || 1; pinchStartCamDist = camDist;
+          pinchMidX = p.mx; pinchMidY = p.my;
+        }
       });
+      dom.addEventListener('pointermove', e => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size >= 2) {
+          const p = pinchInfo();
+          camDist = clampDist(pinchStartCamDist * (pinchStartDist / (p.dist || 1)));
+          panBy(p.mx - pinchMidX, p.my - pinchMidY);
+          pinchMidX = p.mx; pinchMidY = p.my;
+          return;
+        }
+        if (!dragging) return;
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        lx = e.clientX; ly = e.clientY;
+        if (panMode) panBy(dx, dy); else orbitBy(dx, dy);
+      });
+      const endPointer = e => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.delete(e.pointerId);
+        try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (activePointers.size === 1) {
+          // 2 fingers -> 1 finger: continue orbiting from the remaining finger without a jump
+          const [r] = [...activePointers.values()];
+          lx = r.x; ly = r.y; panMode = false; dragging = true;
+        } else if (activePointers.size === 0) {
+          dragging = false; container.style.cursor = 'grab';
+        }
+      };
+      dom.addEventListener('pointerup', endPointer);
+      dom.addEventListener('pointercancel', endPointer);
+      dom.addEventListener('lostpointercapture', endPointer);
       const icHlBodyMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1d4ed8, emissiveIntensity: 0.7, roughness: 0.35 });
       const liveHighMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x22c55e, emissiveIntensity: 1.3, roughness: 0.2 });
       const liveClkMat  = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 1.4, roughness: 0.2 });
@@ -5230,7 +5419,8 @@ void loop() {
 
       // Raycaster: Click IC OR Click Wire in 3D!
       dom.addEventListener('click', e => {
-        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return;
+        if (suppressClick) { suppressClick = false; return; }
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
         const rect = dom.getBoundingClientRect();
         pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -5248,23 +5438,45 @@ void loop() {
         }
         window.clear3DInspection();
       });
-      window.addEventListener('mouseup', () => { dragging = false; container.style.cursor = 'grab'; });
-      window.addEventListener('mousemove', e => {
-        if (!dragging) return;
-        const dx = e.clientX - lx, dy = e.clientY - ly;
-        lx = e.clientX; ly = e.clientY;
-        if (panMode) { camTarget.x -= dx * 0.03; camTarget.z -= dy * 0.03; }
-        else { camTheta -= dx * 0.008; camPhi = Math.max(0.05, Math.min(1.45, camPhi - dy * 0.008)); }
-      });
       dom.addEventListener('wheel', e => {
         e.preventDefault();
-        camDist = Math.max(7, Math.min(60, camDist + e.deltaY * 0.025));
+        stopAutoRot();
+        // Normalise line/page deltas; ctrlKey = trackpad pinch gesture (more sensitive)
+        const unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 400 : 1);
+        const dy = e.deltaY * unit * (e.ctrlKey ? 2.5 : 1);
+        camDist = clampDist(camDist * Math.exp(dy * 0.0012));
       }, { passive: false });
+      // Safari (iOS/macOS) native gesture events: block page zoom over the 3D canvas
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => dom.addEventListener(t, e => e.preventDefault(), { passive: false }));
 
-      window.addEventListener('resize', () => {
+      const resize3D = () => {
         const nw = container.clientWidth, nh = container.clientHeight;
-        if (nw > 0 && nh > 0) { camera.aspect = nw / nh; camera.updateProjectionMatrix(); renderer.setSize(nw, nh); }
-      });
+        if (nw > 0 && nh > 0) { camera.aspect = nw / nh; camera.updateProjectionMatrix(); renderer.setSize(nw, nh, false); }
+      };
+      window.addEventListener('resize', resize3D);
+      window.addEventListener('orientationchange', () => setTimeout(resize3D, 250));
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize3D).observe(container);
+
+      // Fullscreen (native API where available, CSS fallback for iPhone Safari)
+      const fsBtn = document.getElementById('btn-three-fs');
+      const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+      const syncFs = () => {
+        const on = !!fsEl() || container.classList.contains('is-fs');
+        document.body.classList.toggle('three-fs-lock', container.classList.contains('is-fs'));
+        if (fsBtn) { fsBtn.textContent = on ? '✕' : '⛶'; fsBtn.title = on ? 'ออกจากเต็มจอ' : 'เต็มจอ'; }
+        setTimeout(resize3D, 60);
+      };
+      window.toggle3DFullscreen = () => {
+        if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+        if (container.classList.contains('is-fs')) { container.classList.remove('is-fs'); syncFs(); return; }
+        const req = container.requestFullscreen || container.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(container)).catch(() => { container.classList.add('is-fs'); syncFs(); });
+        } else { container.classList.add('is-fs'); syncFs(); }
+      };
+      document.addEventListener('fullscreenchange', syncFs);
+      document.addEventListener('webkitfullscreenchange', syncFs);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && container.classList.contains('is-fs')) { container.classList.remove('is-fs'); syncFs(); } });
 
       build3DLayerControls();
       if (window.highlight3DWire) window.highlight3DWire(selected3DWireId);
@@ -5347,3 +5559,4 @@ void loop() {
   </script>
 </body>
 </html>
+
